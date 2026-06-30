@@ -1,0 +1,393 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+                <link href="lib/tom-select/tom-select.css" rel="stylesheet">
+                <script src="lib/tom-select/tom-select.complete.min.js"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #222222;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+             #loadingBar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width: 100%;
+                 height: 800px;
+                 background-color:rgba(200,200,200,0.8);
+                 -webkit-transition: all 0.5s ease;
+                 -moz-transition: all 0.5s ease;
+                 -ms-transition: all 0.5s ease;
+                 -o-transition: all 0.5s ease;
+                 transition: all 0.5s ease;
+                 opacity:1;
+             }
+
+             #bar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width:20px;
+                 height:20px;
+                 margin:auto auto auto auto;
+                 border-radius:11px;
+                 border:2px solid rgba(30,30,30,0.05);
+                 background: rgb(0, 173, 246); /* Old browsers */
+                 box-shadow: 2px 0px 4px rgba(0,0,0,0.4);
+             }
+
+             #border {
+                 position:absolute;
+                 top:10px;
+                 left:10px;
+                 width:500px;
+                 height:23px;
+                 margin:auto auto auto auto;
+                 box-shadow: 0px 0px 4px rgba(0,0,0,0.2);
+                 border-radius:10px;
+             }
+
+             #text {
+                 position:absolute;
+                 top:8px;
+                 left:530px;
+                 width:30px;
+                 height:50px;
+                 margin:auto auto auto auto;
+                 font-size:22px;
+                 color: #000000;
+             }
+
+             div.outerBorder {
+                 position:relative;
+                 top:400px;
+                 width:600px;
+                 height:44px;
+                 margin:auto auto auto auto;
+                 border:8px solid rgba(0,0,0,0.1);
+                 background: rgb(252,252,252); /* Old browsers */
+                 background: -moz-linear-gradient(top,  rgba(252,252,252,1) 0%, rgba(237,237,237,1) 100%); /* FF3.6+ */
+                 background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,rgba(252,252,252,1)), color-stop(100%,rgba(237,237,237,1))); /* Chrome,Safari4+ */
+                 background: -webkit-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Chrome10+,Safari5.1+ */
+                 background: -o-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Opera 11.10+ */
+                 background: -ms-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* IE10+ */
+                 background: linear-gradient(to bottom,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* W3C */
+                 filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fcfcfc', endColorstr='#ededed',GradientType=0 ); /* IE6-9 */
+                 border-radius:72px;
+                 box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+             }
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+              <div id="filter-menu" class="card-header">
+                <div class="row no-gutters">
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="updateFilter(value, 'item')"
+                            id="select-item"
+                        >
+                        <option value="">Select a network item</option>
+                        <option value="edge">edge</option>
+                        <option value="node">node</option>
+                    </select>
+                  </div>
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="updateFilter(value, 'property')"
+                            id="select-property"
+                        >
+                        <option value="">Select a property...</option>
+                    </select>
+                  </div>
+                  <div class="col-3 pb-2">
+                    <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            id="select-value"
+                        >
+                        <option value="">Select value(s)...</option>
+                    </select>
+                  </div>
+                  <div class="col-1 pb-2">
+                    <button type="button" class="btn btn-primary btn-block" onclick="highlightFilter(filter);">Filter</button>
+                  </div>
+                  <div class="col-2 pb-2">
+                    <button type="button" class="btn btn-primary btn-block" onclick="clearFilter(true)">Reset Selection</button>
+                  </div>
+                </div>
+              </div>
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+            <div id="loadingBar">
+              <div class="outerBorder">
+                <div id="text">0%</div>
+                <div id="border">
+                  <div id="bar"></div>
+                </div>
+              </div>
+            </div>
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+                  // explicitly using onItemAdd and this function as we need to save multiple values
+                  let updateValueFilter = function() {
+                      return function () {
+                      filter['value'].push(arguments[0])
+                      }
+                  }
+
+                  let valueControl = new TomSelect("#select-value",{
+                      maxItems: null,
+                      valueField: 'id',
+                      labelField: 'title',
+                      searchField: 'title',
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: updateValueFilter()
+                  });
+
+                  let addValues = function() {
+                      return function () {
+                          // clear the current value options and add the selected attribute values
+                          // tom-select handles duplicates
+                          let selectedProperty = arguments[0];
+                          valueControl.clear();
+                          valueControl.clearOptions();
+                          filter['value'] = []
+                          if (filter['item'] === 'node') {
+                              for (let each in allNodes) {
+                                  valueControl.addOption({
+                                      id:allNodes[each][selectedProperty],
+                                      title:allNodes[each][selectedProperty]
+                                  })
+                              }
+                          }
+                          else if (filter['item'] === 'edge') {
+                              for (let each in allEdges) {
+                                  valueControl.addOption({
+                                      id:allEdges[each][selectedProperty],
+                                      title:allEdges[each][selectedProperty]
+                                  })
+                              }
+                          }
+                      }
+                  };
+
+                  let propControl = new TomSelect("#select-property",{
+                      valueField: 'id',
+                      labelField: 'title',
+                      searchField: 'title',
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: addValues()
+                  });
+
+                  let addProperties = function() {
+                      return function () {
+                          // loops through the selected network item and adds the attributes to dropdown
+                          // tom-select handles duplicates
+                          clearFilter(false)
+                          if (arguments[0] === 'edge') {
+                              for (let each in allEdges) {
+                                  if (allEdges.hasOwnProperty(each)) {
+                                      for (let eachProp in allEdges[each]) {
+                                          if (allEdges[each].hasOwnProperty(eachProp)) {
+                                              propControl.addOption({id: eachProp, title: eachProp})
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                          else if (arguments[0] === 'node') {
+                              for (let each in allNodes) {
+                                  if (allNodes.hasOwnProperty(each)) {
+                                      for (let eachProp in allNodes[each]) {
+                                          if (allNodes[each].hasOwnProperty(eachProp)
+                                              && (eachProp !== 'hidden' && eachProp !== 'savedLabel'
+                                                  && eachProp !== 'hiddenLabel')) {
+                                              propControl.addOption({id: eachProp, title: eachProp})
+
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                      }
+                  };
+
+                  let itemControl = new TomSelect("#select-item",{
+                      create: false,
+                      sortField:{
+                          field: "text",
+                          direction: "asc"
+                      },
+                      onItemAdd: addProperties()
+                  });
+
+                  function clearFilter(reset) {
+                      // utility function to clear all the selected filter options
+                      // if reset is set to true, the existing filter will be removed
+                      // else, only the dropdown options are cleared
+                      propControl.clear();
+                      propControl.clearOptions();
+                      valueControl.clear();
+                      valueControl.clearOptions();
+                      filter = {
+                          item : '',
+                          property : '',
+                          value : []
+                      }
+                      if (reset) {
+                          itemControl.clear();
+                          filterHighlight({nodes: []})
+                      }
+                  }
+
+                  function updateFilter(value, key) {
+                      // key could be 'item' or 'property' and value is as selected in dropdown
+                      filter[key] = value
+                  }
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#FF4B4B", "font": {"color": "white"}, "id": "177", "label": "177", "shape": "dot", "size": 30, "title": "[177] Dictamen de Operatividad y Seguridad"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "Sin_ID", "label": "Sin_ID", "shape": "dot", "size": 20, "title": "[Sin_ID] Permiso para la ampliaci\u00f3n de horario de funcionamiento de establecimientos, industriales y de prestaci\u00f3n de servicios"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "160", "label": "160", "shape": "dot", "size": 15, "title": "[160] Permiso para la Obstrucci\u00f3n de la Vialidad"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1212", "label": "1212", "shape": "dot", "size": 30, "title": "[1212] Solicitud de Contrato para todos los servicios"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1027", "label": "1027", "shape": "dot", "size": 30, "title": "[1027] Cobro de los servicios"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1305", "label": "1305", "shape": "dot", "size": 30, "title": "[1305] Alineamiento"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "566", "label": "566", "shape": "dot", "size": 15, "title": "[566] Manifiesto de impacto vial"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1306", "label": "1306", "shape": "dot", "size": 30, "title": "[1306] Alineamiento y  Asignaci\u00f3n de N\u00famero Oficial"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1304", "label": "1304", "shape": "dot", "size": 30, "title": "[1304] N\u00famero Oficial"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1302", "label": "1302", "shape": "dot", "size": 30, "title": "[1302] Permiso de Uso de Suelo"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1162", "label": "1162", "shape": "dot", "size": 30, "title": "[1162] Constancia de factibilidad de alto contenido alcoh\u00f3lico"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1279", "label": "1279", "shape": "dot", "size": 15, "title": "[1279] Hidroterapia"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1160", "label": "1160", "shape": "dot", "size": 30, "title": "[1160] Constancia de factibilidad de bajo contenido alcoh\u00f3lico"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "933", "label": "933", "shape": "dot", "size": 20, "title": "[933] Constancia de Mercados"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "901", "label": "901", "shape": "dot", "size": 30, "title": "[901] Constancia de no adeudo de obras por cooperaci\u00f3n"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "841", "label": "841", "shape": "dot", "size": 20, "title": "[841] Por la expedici\u00f3n de constancia de no infracci\u00f3n"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1077", "label": "1077", "shape": "dot", "size": 30, "title": "[1077] Constancia de Visto Bueno para Proyecto de R\u00e9gimen de Propiedad en Condominio, hasta 23 unidades de propiedad privativas"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1268", "label": "1268", "shape": "dot", "size": 15, "title": "[1268] Constancia de Acreditaci\u00f3n de Actividades para Asociaciones Civiles"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1072", "label": "1072", "shape": "dot", "size": 20, "title": "[1072] Constancia de R\u00e9gimen de Propiedad en Condominio"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "619", "label": "619", "shape": "dot", "size": 15, "title": "[619] Por la expedici\u00f3n de constancia, por la revisi\u00f3n y/o aprobaci\u00f3n de proyectos de \u00e1reas verdes y sembrado de \u00e1rboles"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "487", "label": "487", "shape": "dot", "size": 20, "title": "[487] Constancia de no registro del servicio militar nacional"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1240", "label": "1240", "shape": "dot", "size": 20, "title": "[1240] Expedici\u00f3n de constancia de buen funcionamiento para condominios o desarrollos en condominio"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "51", "label": "51", "shape": "dot", "size": 15, "title": "[51] Constancia de No Adeudo de Impuesto Predial"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "58", "label": "58", "shape": "dot", "size": 15, "title": "[58] Constancia de Propiedad"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "54", "label": "54", "shape": "dot", "size": 15, "title": "[54] Constancia de No Propiedad"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1311", "label": "1311", "shape": "dot", "size": 15, "title": "[1311] Constancia Suspensi\u00f3n de Obra"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "743", "label": "743", "shape": "dot", "size": 15, "title": "[743] Constancia de validaci\u00f3n de Publicidad"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1256", "label": "1256", "shape": "dot", "size": 15, "title": "[1256] Expedici\u00f3n de constancia de servicios para divisi\u00f3n, escrituraci\u00f3n o regularizaci\u00f3n de predios"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1078", "label": "1078", "shape": "dot", "size": 20, "title": "[1078] Constancia General de R\u00e9gimen de Propiedad en Condominio (para Desarrollos en Condominio)"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "844", "label": "844", "shape": "dot", "size": 20, "title": "[844] Constancia de discapacidad"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1310", "label": "1310", "shape": "dot", "size": 30, "title": "[1310] Constancia de Factibilidad"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "216", "label": "216", "shape": "dot", "size": 15, "title": "[216] Constancia de liberaci\u00f3n de Adeudo"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1073", "label": "1073", "shape": "dot", "size": 20, "title": "[1073] Constancia para Constituir R\u00e9gimen de Propiedad en Condominio"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "658", "label": "658", "shape": "dot", "size": 15, "title": "[658] Constancia de despintado"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1130", "label": "1130", "shape": "dot", "size": 20, "title": "[1130] Expedici\u00f3n de Constancia de Certificaci\u00f3n Catastral"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "871", "label": "871", "shape": "dot", "size": 30, "title": "[871] Constancia de no adeudo"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1255", "label": "1255", "shape": "dot", "size": 15, "title": "[1255] Expedici\u00f3n de constancia de antecedentes no litigiosos"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1236", "label": "1236", "shape": "dot", "size": 15, "title": "[1236] Expedici\u00f3n de constancia de acreditaci\u00f3n de experiencia"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1159", "label": "1159", "shape": "dot", "size": 20, "title": "[1159] Anuencia para el funcionamiento de barda, sal\u00f3n, billar, estacionamiento, m\u00e1quinas de videojuego o futbolito"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1153", "label": "1153", "shape": "dot", "size": 30, "title": "[1153] Dictamen de Factibilidad"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "388", "label": "388", "shape": "dot", "size": 30, "title": "[388] Validaci\u00f3n de Proyecto y Dictamen de Factibilidad de Zonificaci\u00f3n"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "1054", "label": "1054", "shape": "dot", "size": 20, "title": "[1054] Permiso de uso de suelo S.A.R.E (Sistema de Apertura R\u00e1pida de Empresas)"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "371", "label": "371", "shape": "dot", "size": 30, "title": "[371] Dictamen de Seguridad y T\u00e9cnico en  Prevenci\u00f3n de Incendios"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "970", "label": "970", "shape": "dot", "size": 20, "title": "[970] Autorizaci\u00f3n Municipal de Impacto Ambiental"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "973", "label": "973", "shape": "dot", "size": 15, "title": "[973] Licencia Ambiental de Funcionamiento para Fuentes Fijas de competencia municipal"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "971", "label": "971", "shape": "dot", "size": 20, "title": "[971] Evaluaci\u00f3n de Impacto Ambiental a cargo del municipio"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1034", "label": "1034", "shape": "dot", "size": 15, "title": "[1034] Expedici\u00f3n de carta de factibilidad (desarrollo no habitacionales)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1033", "label": "1033", "shape": "dot", "size": 15, "title": "[1033] Expedici\u00f3n de carta de factibilidad (desarrollos habitacionales)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "900", "label": "900", "shape": "dot", "size": 15, "title": "[900] C\u00e9dula de empadronamiento"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "552", "label": "552", "shape": "dot", "size": 15, "title": "[552] Traspaso o cesi\u00f3n para ejercer el comercio en un lugar fijo y/o semifijo en forma permanente en los mercados municipales y polos, por acuerdo y/o fallecimiento del titular"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1366", "label": "1366", "shape": "dot", "size": 15, "title": "[1366] Colocaci\u00f3n o retiro de cajones de estacionamiento para personas con discapacidad"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "84", "label": "84", "shape": "dot", "size": 20, "title": "[84] Pago del Impuesto Predial"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "899", "label": "899", "shape": "dot", "size": 15, "title": "[899] Pago de las infracciones viales"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "567", "label": "567", "shape": "dot", "size": 15, "title": "[567] Autorizaci\u00f3n para la instalaci\u00f3n de juegos mec\u00e1nicos, juegos inflables y otros similares, en zona urbana y zona rural"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "570", "label": "570", "shape": "dot", "size": 20, "title": "[570] Dictamen t\u00e9cnico o visto bueno para an\u00e1lisis viales"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "118", "label": "118", "shape": "dot", "size": 15, "title": "[118] Declaraci\u00f3n para el pago del Impuesto sobre  adquisici\u00f3n de bienes inmuebles"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1303", "label": "1303", "shape": "dot", "size": 30, "title": "[1303] Autorizaci\u00f3n de Cambio de Proyecto del Permiso de Construcci\u00f3n"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1041", "label": "1041", "shape": "dot", "size": 30, "title": "[1041] Revisi\u00f3n de proyecto de la memoria descriptiva para la constituci\u00f3n de r\u00e9gimen de propiedad en condominio"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1042", "label": "1042", "shape": "dot", "size": 30, "title": "[1042] Revisi\u00f3n de proyecto de la modificaci\u00f3n de la memoria descriptiva para la constituci\u00f3n de r\u00e9gimen de propiedad en condominio"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "576", "label": "576", "shape": "dot", "size": 30, "title": "[576] Visto Bueno por ejecuci\u00f3n de Proyecto"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1315", "label": "1315", "shape": "dot", "size": 15, "title": "[1315] Permiso de Anuncio"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1317", "label": "1317", "shape": "dot", "size": 30, "title": "[1317] Permiso de Construcci\u00f3n Obra Nueva"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "484", "label": "484", "shape": "dot", "size": 15, "title": "[484] Cartilla del servicio militar nacional"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "222", "label": "222", "shape": "dot", "size": 15, "title": "[222] Apertura de cuenta predial"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "185", "label": "185", "shape": "dot", "size": 15, "title": "[185] Declaraci\u00f3n para el pago del impuesto sobre adquisici\u00f3n de bienes inmuebles (Divisi\u00f3n)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "172", "label": "172", "shape": "dot", "size": 15, "title": "[172] Declaraci\u00f3n para el pago del impuesto sobre adquisici\u00f3n de bienes inmuebles (R\u00e9gimen en condominio)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "934", "label": "934", "shape": "dot", "size": 15, "title": "[934] Sellado de boletaje para la realizaci\u00f3n de eventos p\u00fablicos"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1307", "label": "1307", "shape": "dot", "size": 15, "title": "[1307] Ventanilla de construcci\u00f3n Simplificada hasta 1600m2 VECS"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "887", "label": "887", "shape": "dot", "size": 15, "title": "[887] Multa de falta de verificaci\u00f3n vehicular (pago espont\u00e1neo)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "744", "label": "744", "shape": "dot", "size": 15, "title": "[744] Liberaci\u00f3n de Garant\u00edas"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1318", "label": "1318", "shape": "dot", "size": 15, "title": "[1318] Permiso de Construcci\u00f3n Ampliaciones"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "753", "label": "753", "shape": "dot", "size": 15, "title": "[753] Transmisi\u00f3n de derechos"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1350", "label": "1350", "shape": "dot", "size": 15, "title": "[1350] Permiso de Construcci\u00f3n para Colocaci\u00f3n de Estructura"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1323", "label": "1323", "shape": "dot", "size": 15, "title": "[1323] Permiso de construcci\u00f3n Demoliciones"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1321", "label": "1321", "shape": "dot", "size": 15, "title": "[1321] Permiso de construcci\u00f3n Restauraciones de bienes inmuebles catalogados"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "308", "label": "308", "shape": "dot", "size": 15, "title": "[308] Determinaci\u00f3n de viabilidad de regularizaci\u00f3n de un asentamiento humano"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1325", "label": "1325", "shape": "dot", "size": 15, "title": "[1325] Permiso de construcci\u00f3n Especiales"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1071", "label": "1071", "shape": "dot", "size": 15, "title": "[1071] Permiso de Divisi\u00f3n o Fusi\u00f3n de inmuebles"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1320", "label": "1320", "shape": "dot", "size": 15, "title": "[1320] Permiso de construcci\u00f3n Reestructuraciones"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "843", "label": "843", "shape": "dot", "size": 20, "title": "[843] Credencial de discapacidad"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1211", "label": "1211", "shape": "dot", "size": 15, "title": "[1211] Pruebas VALPAR"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "226", "label": "226", "shape": "dot", "size": 15, "title": "[226] Contrato de reconocimiento de derechos"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "320", "label": "320", "shape": "dot", "size": 15, "title": "[320] Escrituraci\u00f3n en fraccionamientos del IMUVII"}, {"color": "#4B9CFF", "font": {"color": "white"}, "id": "641", "label": "641", "shape": "dot", "size": 20, "title": "[641] Revista F\u00edsico Mec\u00e1nica"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "725", "label": "725", "shape": "dot", "size": 15, "title": "[725] Registro para alta de veh\u00edculos"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1036", "label": "1036", "shape": "dot", "size": 15, "title": "[1036] Recepci\u00f3n de obras para todos los giros"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1319", "label": "1319", "shape": "dot", "size": 15, "title": "[1319] Permiso de Construcci\u00f3n Reconstrucciones"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1309", "label": "1309", "shape": "dot", "size": 15, "title": "[1309] Cambio o retiro de perito"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1289", "label": "1289", "shape": "dot", "size": 15, "title": "[1289] Autorizaci\u00f3n de Casetas de Control de Acceso"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1035", "label": "1035", "shape": "dot", "size": 15, "title": "[1035] Para supervisi\u00f3n de obras de todos los giros"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1342", "label": "1342", "shape": "dot", "size": 15, "title": "[1342] Aviso de terminaci\u00f3n de obra y autorizaci\u00f3n  para el uso y ocupaci\u00f3n"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1322", "label": "1322", "shape": "dot", "size": 15, "title": "[1322] Permiso de construcci\u00f3n Autoconstrucci\u00f3n"}, {"color": "#FF4B4B", "font": {"color": "white"}, "id": "1357", "label": "1357", "shape": "dot", "size": 30, "title": "[1357] Estudio socioecon\u00f3mico"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "823", "label": "823", "shape": "dot", "size": 15, "title": "[823] Actividades F\u00edsicas y Recreativas para Personas Mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "918", "label": "918", "shape": "dot", "size": 15, "title": "[918] Incorporaci\u00f3n individual (agua potable y drenaje)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1285", "label": "1285", "shape": "dot", "size": 15, "title": "[1285] Comedor para las personas adultas mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1281", "label": "1281", "shape": "dot", "size": 15, "title": "[1281] Inscripci\u00f3n al Programa para Personas Adultas Mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1284", "label": "1284", "shape": "dot", "size": 15, "title": "[1284] Impartici\u00f3n de talleres ocupacionales y productivos para las personas mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1354", "label": "1354", "shape": "dot", "size": 15, "title": "[1354] Servicios de Salud Integral para el bienestar de las personas mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1282", "label": "1282", "shape": "dot", "size": 15, "title": "[1282] Pl\u00e1ticas para Personas Mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1044", "label": "1044", "shape": "dot", "size": 15, "title": "[1044] Descarga de contaminantes en aguas residuales de usuarios no dom\u00e9sticos (cobro de acuerdo al exceso de contaminantes)"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1324", "label": "1324", "shape": "dot", "size": 15, "title": "[1324] Refrendo del permiso  de construcci\u00f3n"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "914", "label": "914", "shape": "dot", "size": 15, "title": "[914] Revisi\u00f3n de proyectos de agua potable, drenaje sanitario y drenaje pluvial para todos los giros"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1344", "label": "1344", "shape": "dot", "size": 15, "title": "[1344] Atenci\u00f3n Psicol\u00f3gica a personas con discapacidad y personas adultas mayores"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "1316", "label": "1316", "shape": "dot", "size": 15, "title": "[1316] Refrendo de Anuncio"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "882", "label": "882", "shape": "dot", "size": 15, "title": "[882] Re-ubicaci\u00f3n del medidor"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "709", "label": "709", "shape": "dot", "size": 15, "title": "[709] Autorizaci\u00f3n de prorroga de la vida \u00fatil"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "915", "label": "915", "shape": "dot", "size": 15, "title": "[915] Pr\u00e9stamo y consulta de libros"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "791", "label": "791", "shape": "dot", "size": 15, "title": "[791] Materiales e instalaci\u00f3n del cuadro de medici\u00f3n"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "795", "label": "795", "shape": "dot", "size": 15, "title": "[795] Suministro e instalaci\u00f3n de medidores de agua potable"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "736", "label": "736", "shape": "dot", "size": 15, "title": "[736] Materiales e instalaci\u00f3n del ramal para tomas de agua potable"}, {"color": "#CCCCCC", "font": {"color": "white"}, "id": "805", "label": "805", "shape": "dot", "size": 15, "title": "[805] Materiales e instalaci\u00f3n para descarga de agua residual. Tuber\u00eda de PAD 6 pulgadas"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "177", "to": "Sin_ID"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "177", "to": "567"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "177", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "177", "to": "753"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "177", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "Sin_ID", "to": "Sin_ID"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "Sin_ID", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "Sin_ID", "to": "934"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "160", "to": "Sin_ID"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "1027"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "177"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "1071"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "1044"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "882"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "791"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "795"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "736"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "805"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1212", "to": "871"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "177"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "1071"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "1044"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "882"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "791"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "795"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "736"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "805"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1027", "to": "871"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1305", "to": "566"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1305", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1305", "to": "901"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1305", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1305", "to": "1315"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1305", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1306", "to": "566"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1306", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1306", "to": "901"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1306", "to": "1315"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1306", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "566"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1034"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1153"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "901"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1315"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1350"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1321"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1325"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1319"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "1322"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1304", "to": "918"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "566"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "1162"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "1160"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "973"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "971"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "1034"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "1033"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "970"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "371"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "388"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1302", "to": "918"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1162", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1162", "to": "1033"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1162", "to": "1036"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1162", "to": "1035"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1162", "to": "914"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1160", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1160", "to": "1033"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1160", "to": "1036"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1160", "to": "1035"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1160", "to": "914"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "933", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "933", "to": "552"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "901", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "901", "to": "118"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "901", "to": "222"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "901", "to": "185"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "901", "to": "172"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "841", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "841", "to": "899"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1307"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1041"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1077", "to": "1042"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1268", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1072", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1072", "to": "1041"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1072", "to": "1042"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "619", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "487", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "487", "to": "484"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1240", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1240", "to": "1041"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1240", "to": "1042"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "51", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "58", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "54", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1311", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "743", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1256", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1078", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1078", "to": "1041"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1078", "to": "1042"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "844", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "844", "to": "1366"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1310", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1310", "to": "1033"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1310", "to": "1036"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1310", "to": "1035"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1310", "to": "914"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "216", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1073", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1073", "to": "1041"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1073", "to": "1042"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "658", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1130", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1130", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1130", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "871", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "871", "to": "118"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "871", "to": "222"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "871", "to": "185"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "871", "to": "172"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1255", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1236", "to": "1279"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1159", "to": "Sin_ID"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1159", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1159", "to": "1289"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1153", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1153", "to": "567"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1153", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1153", "to": "753"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1153", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "567"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1307"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "753"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "388", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1054", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1054", "to": "1162"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1054", "to": "1160"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "1162"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "1160"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "567"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "753"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "371", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "970", "to": "1159"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "970", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "970", "to": "1350"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "970", "to": "1325"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "971", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "971", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "900", "to": "Sin_ID"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "84", "to": "901"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "84", "to": "118"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "84", "to": "308"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "570", "to": "567"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "570", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "570", "to": "753"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "570", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1303", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1303", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1303", "to": "1307"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1303", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1303", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1303", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1307"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1350"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1321"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1325"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1311"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1042"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1289"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1342"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1078"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1324"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1316"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1041", "to": "1073"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1307"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1350"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1321"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1325"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1317"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1041"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1311"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1289"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1342"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1078"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1324"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1316"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1042", "to": "1073"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1077"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1072"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1307"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1318"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1323"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "576", "to": "1320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1317", "to": "1315"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1317", "to": "1303"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1317", "to": "1311"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1317", "to": "1309"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1317", "to": "1342"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1317", "to": "1324"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "887", "to": "744"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1323", "to": "1319"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "843", "to": "1211"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "843", "to": "1354"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "843", "to": "1344"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "843", "to": "915"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "226", "to": "320"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "641", "to": "725"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "641", "to": "709"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1357", "to": "823"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1357", "to": "1285"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1357", "to": "1281"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1357", "to": "1284"}, {"arrows": "to", "color": {"color": "#666666", "highlight": "#FF0000", "hover": "#FF4B4B"}, "from": "1357", "to": "1282"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"interaction": {"hover": true}, "layout": {"hierarchical": {"enabled": true, "direction": "LR", "sortMethod": "directed", "levelSeparation": 250, "nodeSpacing": 100}}, "physics": {"hierarchicalRepulsion": {"centralGravity": 0.0, "springLength": 150, "springConstant": 0.01, "nodeDistance": 150, "damping": 0.09}, "solver": "hierarchicalRepulsion"}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+                      network.on("stabilizationProgress", function(params) {
+                          document.getElementById('loadingBar').removeAttribute("style");
+                          var maxWidth = 496;
+                          var minWidth = 20;
+                          var widthFactor = params.iterations/params.total;
+                          var width = Math.max(minWidth,maxWidth * widthFactor);
+                          document.getElementById('bar').style.width = width + 'px';
+                          document.getElementById('text').innerHTML = Math.round(widthFactor*100) + '%';
+                      });
+                      network.once("stabilizationIterationsDone", function() {
+                          document.getElementById('text').innerHTML = '100%';
+                          document.getElementById('bar').style.width = '496px';
+                          document.getElementById('loadingBar').style.opacity = 0;
+                          // really clean the dom element
+                          setTimeout(function () {document.getElementById('loadingBar').style.display = 'none';}, 500);
+                      });
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
